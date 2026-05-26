@@ -4,19 +4,23 @@ terraform {
   required_providers {
     proxmox = {
       source  = "bpg/proxmox"
-      version = "~> 0.94.0"
+      version = "0.107.0"
     }
     random = {
       source  = "hashicorp/random"
-      version = "~> 3.8.0"
+      version = "3.9.0"
     }
     null = {
       source  = "hashicorp/null"
-      version = "~> 3.2.4"
+      version = "3.3.0"
     }
     tls = {
       source  = "hashicorp/tls"
-      version = "~> 4.0"
+      version = "4.3.0"
+    }
+    vault = {
+      source  = "hashicorp/vault"
+      version = "5.6.0"
     }
   }
 }

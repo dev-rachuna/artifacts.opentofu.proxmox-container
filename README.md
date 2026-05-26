@@ -6,21 +6,23 @@ Moduł opentofu do zarządzanie kontenerami LXC (CT) w środowisku Proxmox VE.
 ## Requirements
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.6.0 |
-| <a name="requirement_null"></a> [null](#requirement\_null) | ~> 3.2.4 |
-| <a name="requirement_proxmox"></a> [proxmox](#requirement\_proxmox) | ~> 0.94.0 |
-| <a name="requirement_random"></a> [random](#requirement\_random) | ~> 3.8.0 |
-| <a name="requirement_tls"></a> [tls](#requirement\_tls) | ~> 4.0 |
+| <a name="requirement_null"></a> [null](#requirement\_null) | 3.3.0 |
+| <a name="requirement_proxmox"></a> [proxmox](#requirement\_proxmox) | 0.107.0 |
+| <a name="requirement_random"></a> [random](#requirement\_random) | 3.9.0 |
+| <a name="requirement_tls"></a> [tls](#requirement\_tls) | 4.3.0 |
+| <a name="requirement_vault"></a> [vault](#requirement\_vault) | 5.6.0 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_null"></a> [null](#provider\_null) | ~> 3.2.4 |
-| <a name="provider_proxmox"></a> [proxmox](#provider\_proxmox) | ~> 0.94.0 |
-| <a name="provider_random"></a> [random](#provider\_random) | ~> 3.8.0 |
-| <a name="provider_tls"></a> [tls](#provider\_tls) | ~> 4.0 |
+| ---- | ------- |
+| <a name="provider_null"></a> [null](#provider\_null) | 3.3.0 |
+| <a name="provider_proxmox"></a> [proxmox](#provider\_proxmox) | 0.107.0 |
+| <a name="provider_random"></a> [random](#provider\_random) | 3.9.0 |
+| <a name="provider_tls"></a> [tls](#provider\_tls) | 4.3.0 |
+| <a name="provider_vault"></a> [vault](#provider\_vault) | 5.6.0 |
 
 ## Modules
 
@@ -29,17 +31,18 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
-| [null_resource.post_create](https://registry.terraform.io/providers/hashicorp/null/latest/docs/resources/resource) | resource |
-| [proxmox_virtual_environment_container.container](https://registry.terraform.io/providers/bpg/proxmox/latest/docs/resources/virtual_environment_container) | resource |
-| [proxmox_virtual_environment_pool_membership.vm_membership](https://registry.terraform.io/providers/bpg/proxmox/latest/docs/resources/virtual_environment_pool_membership) | resource |
-| [random_password.vm](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/password) | resource |
-| [tls_private_key.ssh](https://registry.terraform.io/providers/hashicorp/tls/latest/docs/resources/private_key) | resource |
+| ---- | ---- |
+| [null_resource.post_create](https://registry.terraform.io/providers/hashicorp/null/3.3.0/docs/resources/resource) | resource |
+| [proxmox_pool_membership.vm_membership](https://registry.terraform.io/providers/bpg/proxmox/0.107.0/docs/resources/pool_membership) | resource |
+| [proxmox_virtual_environment_container.container](https://registry.terraform.io/providers/bpg/proxmox/0.107.0/docs/resources/virtual_environment_container) | resource |
+| [random_password.vm](https://registry.terraform.io/providers/hashicorp/random/3.9.0/docs/resources/password) | resource |
+| [tls_private_key.ssh](https://registry.terraform.io/providers/hashicorp/tls/4.3.0/docs/resources/private_key) | resource |
+| [vault_kv_secret_v2.container_credentials](https://registry.terraform.io/providers/hashicorp/vault/5.6.0/docs/resources/kv_secret_v2) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_cpu_cores"></a> [cpu\_cores](#input\_cpu\_cores) | The number of CPU cores to allocate to the container | `number` | `1` | no |
 | <a name="input_ct_id"></a> [ct\_id](#input\_ct\_id) | The ID of the VM | `number` | n/a | yes |
 | <a name="input_description"></a> [description](#input\_description) | The description of the container | `string` | `null` | no |
@@ -53,6 +56,7 @@ No modules.
 | <a name="input_operating_system"></a> [operating\_system](#input\_operating\_system) | The operating system to install on the container | <pre>object({<br/>    template_file = string<br/>    type          = string<br/>  })</pre> | n/a | yes |
 | <a name="input_pool_id"></a> [pool\_id](#input\_pool\_id) | The name of the pool to create the container in | `string` | `null` | no |
 | <a name="input_protection"></a> [protection](#input\_protection) | Whether the container is protected from accidental deletion | `bool` | `false` | no |
+| <a name="input_save_to_vault"></a> [save\_to\_vault](#input\_save\_to\_vault) | Vault KV v2 secret destination for generated container credentials | <pre>object({<br/>    enable = optional(bool, false)<br/>    mount  = optional(string)<br/>    name   = optional(string)<br/>  })</pre> | <pre>{<br/>  "enable": false<br/>}</pre> | no |
 | <a name="input_start_on_boot"></a> [start\_on\_boot](#input\_start\_on\_boot) | The startup behavior of the container | `bool` | `false` | no |
 | <a name="input_tags"></a> [tags](#input\_tags) | The tags to assign to the container | `list(string)` | `[]` | no |
 | <a name="input_unprivileged"></a> [unprivileged](#input\_unprivileged) | Whether the container runs as unprivileged on the host | `bool` | `true` | no |
@@ -61,7 +65,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_container_ipv4"></a> [container\_ipv4](#output\_container\_ipv4) | Primary IPv4 address of the container (eth0) |
 | <a name="output_root_password"></a> [root\_password](#output\_root\_password) | Generated root password for the container |
 | <a name="output_root_private_key"></a> [root\_private\_key](#output\_root\_private\_key) | Generated root private key (PEM) |

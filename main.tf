@@ -67,7 +67,7 @@ resource "proxmox_virtual_environment_container" "container" {
 
 }
 
-resource "proxmox_virtual_environment_pool_membership" "vm_membership" {
+resource "proxmox_pool_membership" "vm_membership" {
   count   = var.pool_id == null ? 0 : 1
   pool_id = var.pool_id
   vm_id   = var.ct_id
@@ -113,4 +113,17 @@ resource "null_resource" "post_create" {
       "chmod 600 /home/${var.user_account.username}/.ssh/authorized_keys"
     ]
   }
+}
+
+resource "vault_kv_secret_v2" "container_credentials" {
+  count = var.save_to_vault.enable ? 1 : 0
+
+  mount = var.save_to_vault.mount
+  name  = var.save_to_vault.name
+  data_json = jsonencode({
+    root_password    = random_password.vm.result
+    root_private_key = tls_private_key.ssh.private_key_pem
+    root_public_key  = tls_private_key.ssh.public_key_openssh
+    container_ipv4   = try(proxmox_virtual_environment_container.container.ipv4["eth0"], null)
+  })
 }

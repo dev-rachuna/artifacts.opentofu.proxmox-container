@@ -137,10 +137,28 @@ variable "features" {
 
 variable "user_account" {
   description = "Technical user created inside the container"
+  ephemeral   = true
   type = object({
     username       = string
     password       = string
     public_ssh_key = string
   })
   sensitive = true
+}
+
+variable "save_to_vault" {
+  description = "Vault KV v2 secret destination for generated container credentials"
+  type = object({
+    enable = optional(bool, false)
+    mount  = optional(string)
+    name   = optional(string)
+  })
+  default = {
+    enable = false
+  }
+
+  validation {
+    condition     = !var.save_to_vault.enable || (var.save_to_vault.mount != null && var.save_to_vault.name != null)
+    error_message = "save_to_vault.mount and save_to_vault.name must be set when save_to_vault.enable is true."
+  }
 }
